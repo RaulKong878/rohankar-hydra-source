@@ -276,7 +276,8 @@ def process_item(doc):
     elif len(candidates) == 1:
         fname, fsize = candidates[0]
         direct_url = make_archive_url(identifier, fname)
-        uris = [u for u in [direct_url, make_magnet_url(btih, base_title) if btih else None] if u]
+        # Prefer direct Archive.org HTTP download only: IA magnets lack DHT peers and stall on metadata in Hydra
+        uris = [direct_url] if direct_url else ([make_magnet_url(btih, base_title)] if btih else [])
         sz_str = format_size(fsize or item_size)
         if uris:
             entries.append({
@@ -302,7 +303,7 @@ def process_item(doc):
         if len(target_list) == 1:
             fname, fsize, _ = target_list[0]
             direct_url = make_archive_url(identifier, fname)
-            uris = [u for u in [direct_url, make_magnet_url(btih, base_title) if (btih and not bonus) else None] if u]
+            uris = [direct_url] if direct_url else ([make_magnet_url(btih, base_title)] if (btih and not bonus) else [])
             sz_str = format_size(fsize or item_size)
             if uris:
                 entries.append({
